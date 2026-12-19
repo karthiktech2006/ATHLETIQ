@@ -119,33 +119,35 @@ export function LandingPage() {
       {/* Hero Section */}
       <section
         id="hero"
-        className="relative isolate flex min-h-[88vh] items-center overflow-hidden bg-navy-950 text-white"
+        className="relative isolate flex min-h-[84vh] flex-col justify-between overflow-hidden bg-navy-950 text-white"
       >
         <img
-          src="/images/hero-athlete.jpg"
-          alt="Young Indian athlete sprinting on a local sports ground at golden hour"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-center opacity-55"
+          src="/images/home-sports-bg.jpg"
+          alt="Vibrant illustration of Indian athletes across multiple sports with the Indian tricolor"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-center opacity-50"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950 via-navy-950/85 to-navy-950/35"
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950 via-navy-950/80 to-navy-950/45"
         />
 
-        <div className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-1 items-center px-4 py-16 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="max-w-2xl"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyanbrand/30 bg-navy-800/80 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-cyanbrand">
+            <div className="inline-flex items-center gap-2 rounded-full border border-warning/40 bg-navy-900/85 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-warning">
               <span className="h-2 w-2 rounded-full bg-athletic" />
               <span>AI-Powered Sports Talent Discovery</span>
             </div>
 
             <h1 className="mt-6 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
               India&apos;s Next Champion
-              <span className="block text-cyanbrand">Could Be You.</span>
+              <span className="block bg-gradient-to-r from-warning via-cyanbrand to-athletic bg-clip-text text-transparent">
+                Could Be You.
+              </span>
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-200 sm:text-lg">
@@ -157,19 +159,108 @@ export function LandingPage() {
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
                 to={startTarget}
-                className="inline-flex items-center gap-2 rounded-xl bg-electric px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-electric/25 transition hover:bg-electric-dark"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-warning to-orange-500 px-7 py-3.5 text-sm font-bold text-navy-950 shadow-lg shadow-warning/25 transition hover:brightness-110"
               >
                 <span>Start Your Assessment</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-full border border-cyanbrand/40 bg-navy-900/75 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-electric/20"
               >
                 <span>Explore How It Works</span>
               </a>
             </div>
           </motion.div>
+        </div>
+
+        {/* Reference-inspired Interactive Sport & Assessment Strip */}
+        <div className="w-full border-t border-white/10 bg-navy-950/90 backdrop-blur-sm">
+          <div className="mx-auto grid max-w-7xl grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { title: "Squat Test", icon: Activity, accent: "hover:bg-electric" },
+              { title: "Sit-up Test", icon: TrendingUp, accent: "hover:bg-athletic" },
+              { title: "Vertical Jump", icon: Gauge, accent: "bg-electric text-white" },
+              { title: "Sprint Test", icon: Timer, accent: "hover:bg-warning hover:text-navy-950" },
+              { title: "Camera AI", icon: Camera, accent: "hover:bg-cyanbrand hover:text-navy-950" },
+              { title: "Coach Review", icon: UserCheck, accent: "hover:bg-athletic" },
+            ].map((tile) => {
+              const Icon = tile.icon;
+              return (
+                <Link
+                  key={tile.title}
+                  to={startTarget}
+                  className={`flex flex-col items-center justify-center gap-2 border-r border-white/10 px-4 py-5 text-center text-xs font-bold uppercase tracking-wider text-slate-200 transition last:border-r-0 ${tile.accent}`}
+                >
+                  <Icon className="h-6 w-6" />
+                  <span>{tile.title}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Reference-inspired 4-Card Quick Action Strip */}
+      <section className="border-b border-slate-200 bg-white dark:border-white/10 dark:bg-navy-900">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-0 sm:grid-cols-4">
+          {[
+            {
+              title: "Join Us",
+              subtitle: "Create Athlete Profile",
+              icon: UserPlus,
+              to: "/register",
+              highlight: false,
+            },
+            {
+              title: "Assessments",
+              subtitle: "Live AI Pose Tests",
+              icon: Camera,
+              to: startTarget,
+              highlight: true,
+            },
+            {
+              title: "Coaches",
+              subtitle: "Verified Feedback",
+              icon: ShieldCheck,
+              to: "/register",
+              highlight: false,
+            },
+            {
+              title: "Results",
+              subtitle: "Regional Leaderboards",
+              icon: BarChart3,
+              to: "/leaderboard",
+              highlight: false,
+            },
+          ].map((card) => {
+            const Icon = card.icon;
+            return (
+              <Link
+                key={card.title}
+                to={card.to}
+                className={`flex flex-col items-center justify-center border-b border-r border-slate-200 px-6 py-7 text-center transition last:border-r-0 dark:border-white/10 sm:border-b-0 ${
+                  card.highlight
+                    ? "bg-gradient-to-br from-warning to-orange-500 text-navy-950"
+                    : "hover:bg-slate-50 dark:hover:bg-navy-800"
+                }`}
+              >
+                <Icon className="h-6 w-6" />
+                <span className="mt-2.5 font-display text-base font-extrabold">
+                  {card.title}
+                </span>
+                <span
+                  className={`mt-1 text-xs ${
+                    card.highlight
+                      ? "font-semibold text-navy-950/80"
+                      : "text-slate-500 dark:text-mutedgray"
+                  }`}
+                >
+                  {card.subtitle}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

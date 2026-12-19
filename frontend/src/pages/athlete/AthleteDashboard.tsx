@@ -58,15 +58,25 @@ export function AthleteDashboard() {
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Welcome & Start Assessment Hero Card */}
-        <div className="flex flex-col justify-between gap-6 rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 p-6 text-white ring-1 ring-white/10 sm:flex-row sm:items-center sm:p-8">
+        <div className="relative isolate flex flex-col justify-between gap-6 overflow-hidden rounded-2xl bg-navy-950 p-6 text-white ring-1 ring-white/10 sm:flex-row sm:items-center sm:p-8">
+          <img
+            src="/images/home-sports-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 -z-20 h-full w-full object-cover object-right opacity-30 sm:w-2/3"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-navy-950 via-navy-950/90 to-navy-950/55"
+          />
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-cyanbrand">
+            <p className="text-xs font-bold uppercase tracking-widest text-warning">
               Athlete Workspace
             </p>
             <h1 className="mt-1.5 font-display text-2xl font-extrabold sm:text-3xl">
               {t.dashboard.welcome}, {user?.full_name}
             </h1>
-            <p className="mt-2 max-w-xl text-sm text-slate-300">
+            <p className="mt-2 max-w-xl text-sm text-slate-200">
               Every assessment brings you closer to understanding your
               potential. Ready to challenge yourself?
             </p>
@@ -77,7 +87,7 @@ export function AthleteDashboard() {
           </div>
           <Link
             to="/athlete/assessments"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-electric px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-electric/25 transition hover:bg-electric-dark"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-electric to-cyanbrand px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-electric/30 transition hover:brightness-110"
           >
             <Activity className="h-4 w-4" />
             <span>Start New Assessment</span>
