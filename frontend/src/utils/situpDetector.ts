@@ -103,6 +103,20 @@ export class SitupDetector {
       };
     }
 
+    if (
+      pts.some((p) => p.x < 0.02 || p.x > 0.98 || p.y < 0.02 || p.y > 0.98)
+    ) {
+      return {
+        state: this.state,
+        validReps: this.validReps,
+        invalidReps: this.invalidReps,
+        hipAngleDeg: null,
+        poseConfidence: Number(avgConf.toFixed(3)),
+        quality: "POOR_POSITIONING",
+        feedback: "Adjust framing so shoulders, hips, and knees stay inside view.",
+      };
+    }
+
     const leftHip = calculateAngle2D(set.left_shoulder!, set.left_hip!, set.left_knee!);
     const rightHip = calculateAngle2D(set.right_shoulder!, set.right_hip!, set.right_knee!);
     const hipAngle = Number(((leftHip + rightHip) / 2).toFixed(2));
