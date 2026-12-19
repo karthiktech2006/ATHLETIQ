@@ -5,9 +5,20 @@
 @layer base {
   html {
     font-family: "Inter", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
   }
 
   body {
-    @apply bg-canvas text-navy antialiased;
+    @apply bg-canvas text-navy antialiased dark:bg-navy-950 dark:text-white;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

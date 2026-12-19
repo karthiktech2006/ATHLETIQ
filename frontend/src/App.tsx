@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/context/AuthContext";
 import { I18nProvider } from "@/context/I18nContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { AdminDashboard } from "@/pages/admin/AdminDashboard";
 import { AssessmentReportPage } from "@/pages/athlete/AssessmentReportPage";
 import { AssessmentsHubPage } from "@/pages/athlete/AssessmentsHubPage";
@@ -30,8 +31,9 @@ const queryClient = new QueryClient({
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        <AuthProvider>
+      <ThemeProvider>
+        <I18nProvider>
+          <AuthProvider>
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<LandingPage />} />
@@ -140,6 +142,7 @@ export function App() {
           </BrowserRouter>
         </AuthProvider>
       </I18nProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

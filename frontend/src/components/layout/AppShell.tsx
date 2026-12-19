@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/context/I18nContext";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { LANGUAGE_LABELS } from "@/i18n/translations";
 import type { SupportedLanguage, UserRole } from "@/types/auth";
 import {
@@ -129,16 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sidebarContent = (
     <div className="flex h-full flex-col bg-navy text-white">
       <div className="flex items-center justify-between border-b border-navy-800 px-5 py-5">
-        <Link to="/" className="flex items-center gap-2.5">
-          <img
-            src="/logo.png"
-            alt="ATHLETIQ logo"
-            className="h-9 w-9 rounded-lg object-cover"
-          />
-          <div className="text-base font-bold tracking-tight">
-            {t.brandName}
-          </div>
-        </Link>
+        <BrandLogo to="/" size="sm" lightText />
         <button
           type="button"
           className="rounded-md p-1 text-slate-400 hover:text-white lg:hidden"

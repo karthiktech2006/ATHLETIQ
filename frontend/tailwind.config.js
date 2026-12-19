@@ -1,32 +1,41 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       fontFamily: {
         sans: ["Inter", "system-ui", "-apple-system", "sans-serif"],
+        display: ["Manrope", "Inter", "system-ui", "sans-serif"],
       },
       colors: {
         navy: {
-          DEFAULT: "#0F172A",
-          900: "#0A192F",
-          800: "#1E293B",
-          700: "#334155",
+          DEFAULT: "#050B18",
+          950: "#050B18",
+          900: "#0A1428",
+          800: "#101D32",
+          700: "#1E293B",
         },
         canvas: {
-          DEFAULT: "#F8FAFC",
+          DEFAULT: "#F5F7FA",
           warm: "#FAF9F6",
         },
-        athletic: {
-          DEFAULT: "#16A34A",
-          light: "#DCFCE7",
-          dark: "#15803D",
-        },
         electric: {
-          DEFAULT: "#2563EB",
+          DEFAULT: "#087BFF",
           light: "#DBEAFE",
-          dark: "#1D4ED8",
+          dark: "#0563D1",
         },
+        cyanbrand: {
+          DEFAULT: "#00C8FF",
+        },
+        athletic: {
+          DEFAULT: "#20C997",
+          light: "#D1FAE5",
+          dark: "#12A178",
+        },
+        mutedgray: "#98A6B8",
+        warning: "#FFAD42",
+        danger: "#F05252",
       },
     },
   },

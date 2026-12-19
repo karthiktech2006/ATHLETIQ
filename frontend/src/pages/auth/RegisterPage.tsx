@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/context/I18nContext";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { ApiError } from "@/services/api";
 
 const registerSchema = z.object({
@@ -55,14 +56,7 @@ export function RegisterPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <Link to="/" className="inline-flex items-center gap-2">
-          <img
-            src="/logo.png"
-            alt="ATHLETIQ logo"
-            className="h-8 w-8 rounded-lg object-cover"
-          />
-          <span className="text-base font-bold text-navy">{t.brandName}</span>
-        </Link>
+        <BrandLogo to="/" size="md" />
 
         <h1 className="mt-6 text-2xl font-bold text-navy">
           {t.auth.registerTitle}
