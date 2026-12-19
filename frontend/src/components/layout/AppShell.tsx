@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -9,15 +9,22 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  RefreshCw,
   ShieldCheck,
   UserCircle,
   Users,
+  Wifi,
+  WifiOff,
   X,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/context/I18nContext";
 import { LANGUAGE_LABELS } from "@/i18n/translations";
 import type { SupportedLanguage, UserRole } from "@/types/auth";
+import {
+  getQueuedAssessments,
+  syncQueuedAssessments,
+} from "@/utils/offlineQueue";
 
 interface NavItem {
   label: string;
@@ -32,6 +39,27 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  const [pendingCount, setPendingCount] = useState(0);
+
+  useEffect(() => {
+    const refreshQueue = () => {
+      void getQueuedAssessments().then((list) => setPendingCount(list.length));
+    };
+    const onOnline = () => {
+      setIsOnline(true);
+      void syncQueuedAssessments().then(refreshQueue);
+    };
+    const onOffline = () => setIsOnline(false);
+
+    refreshQueue();
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
 
   const navItems: NavItem[] = [
     {
@@ -201,7 +229,37 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            <span
+              className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex ${
+                isOnline
+                  ? "bg-athletic-light text-athletic-dark"
+                  : "bg-amber-100 text-amber-800"
+              }`}
+            >
+              {isOnline ? (
+                <Wifi className="h-3.5 w-3.5" />
+              ) : (
+                <WifiOff className="h-3.5 w-3.5" />
+              )}
+              <span>{isOnline ? "Online" : "Offline"}</span>
+            </span>
+
+            {pendingCount > 0 && isOnline && (
+              <button
+                type="button"
+                onClick={() =>
+                  void syncQueuedAssessments().then(() =>
+                    getQueuedAssessments().then((l) => setPendingCount(l.length))
+                  )
+                }
+                className="inline-flex items-center gap-1 rounded-lg bg-electric px-2.5 py-1 text-xs font-semibold text-white"
+              >
+                <RefreshCw className="h-3 w-3" />
+                <span>Sync ({pendingCount})</span>
+              </button>
+            )}
+
             <Globe className="h-4 w-4 text-slate-500" />
             <select
               aria-label="Select language"
