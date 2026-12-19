@@ -72,3 +72,22 @@ def test_vertical_jump_estimator_records_attempt():
     assert attempt.normalized_displacement > 0.1
     assert attempt.estimated_height_cm is not None
     assert attempt.is_calibrated_approximation is True
+
+
+def test_situp_flags_foot_movement_and_neck_flexion_for_review():
+    detector = SitupDetector()
+    base = make_situp_landmarks(150)
+    detector.process_landmarks(base, 100)
+
+    # Move ankles significantly & add forward ear position
+    moved = make_situp_landmarks(105)
+    moved["left_ankle"] = Landmark2D(0.95, 0.70, 0.95)
+    moved["right_ankle"] = Landmark2D(0.95, 0.70, 0.95)
+    moved["left_ear"] = Landmark2D(
+        moved["left_shoulder"].x + 0.08,
+        moved["left_shoulder"].y + 0.05,
+        0.95,
+    )
+    out = detector.process_landmarks(moved, 300)
+    assert any("feet planted" in w.lower() for w in out.form_warnings)
+    assert any("neck flexion" in w.lower() for w in out.form_warnings)
