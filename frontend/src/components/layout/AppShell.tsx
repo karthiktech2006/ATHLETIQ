@@ -9,8 +9,10 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   RefreshCw,
   ShieldCheck,
+  Sun,
   UserCircle,
   Users,
   Wifi,
@@ -19,6 +21,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/context/I18nContext";
+import { useTheme } from "@/context/ThemeContext";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { LANGUAGE_LABELS } from "@/i18n/translations";
 import type { SupportedLanguage, UserRole } from "@/types/auth";
@@ -37,6 +40,7 @@ interface NavItem {
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { language, setLanguage, t } = useI18n();
+  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -188,13 +192,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-canvas">
+    <div className="flex min-h-screen bg-canvas dark:bg-navy-950">
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block">{sidebarContent}</aside>
+      <aside className="hidden w-64 shrink-0 print:hidden lg:block">{sidebarContent}</aside>
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="fixed inset-0 z-50 flex print:hidden lg:hidden">
           <div
             className="fixed inset-0 bg-navy/60"
             onClick={() => setMobileOpen(false)}
@@ -205,22 +209,22 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-white/10 dark:bg-navy-900 print:hidden sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              className="rounded-lg border border-slate-200 p-2 text-navy hover:bg-slate-50 lg:hidden"
+              className="rounded-lg border border-slate-200 p-2 text-navy hover:bg-slate-50 dark:border-white/10 dark:text-white dark:hover:bg-navy-800 lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-sm font-medium text-slate-600">
+            <span className="text-sm font-medium text-slate-600 dark:text-mutedgray">
               {t.tagline}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span
               className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex ${
                 isOnline
@@ -251,12 +255,25 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             )}
 
-            <Globe className="h-4 w-4 text-slate-500" />
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-white/10 dark:text-mutedgray dark:hover:bg-navy-800 dark:hover:text-white"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+
+            <Globe className="h-4 w-4 text-slate-500 dark:text-mutedgray" />
             <select
               aria-label="Select language"
               value={language}
               onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-navy focus:border-electric focus:outline-none"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-navy focus:border-electric focus:outline-none dark:border-white/10 dark:bg-navy-800 dark:text-white"
             >
               {Object.entries(LANGUAGE_LABELS).map(([code, label]) => (
                 <option key={code} value={code}>

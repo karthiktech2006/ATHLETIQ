@@ -11,6 +11,8 @@ import {
   Camera,
   CheckCircle2,
   Loader2,
+  Pause,
+  Play,
   RotateCcw,
   Square,
 } from "lucide-react";
@@ -60,6 +62,8 @@ export function SquatAssessmentPage() {
 
   const [isInitializing, setIsInitializing] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const isPausedRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -85,14 +89,14 @@ export function SquatAssessmentPage() {
   }, [stopCamera]);
 
   useEffect(() => {
-    if (!isRunning) return;
+    if (!isRunning || isPaused) return;
     const interval = window.setInterval(() => {
       setElapsedSeconds(
         Math.floor((performance.now() - startPerfMsRef.current) / 1000)
       );
     }, 500);
     return () => window.clearInterval(interval);
-  }, [isRunning]);
+  }, [isRunning, isPaused]);
 
   const drawSkeleton = (
     landmarks: NormalizedLandmark[],
@@ -177,7 +181,7 @@ export function SquatAssessmentPage() {
     const landmarker = landmarkerRef.current;
     if (!video || !landmarker || !streamRef.current) return;
 
-    if (video.readyState >= 2) {
+    if (video.readyState >= 2 && !isPausedRef.current) {
       const nowMs = performance.now();
       const result = landmarker.detectForVideo(video, nowMs);
       const pose = result.landmarks?.[0];
@@ -274,7 +278,23 @@ export function SquatAssessmentPage() {
     });
   };
 
+  const handleTogglePause = () => {
+    setIsPaused((prev) => {
+      const next = !prev;
+      isPausedRef.current = next;
+      return next;
+    });
+  };
+
   const handleFinishAndSave = async () => {
+    if (
+      detectorRef.current.records.length === 0 &&
+      !window.confirm(
+        "No repetitions have been recorded yet. Are you sure you want to finish and save this session?"
+      )
+    ) {
+      return;
+    }
     stopCamera();
     setIsSaving(true);
     setError(null);
@@ -409,6 +429,23 @@ export function SquatAssessmentPage() {
                   <span>
                     {isSaving ? "Saving Report..." : "Finish & Save Assessment"}
                   </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleTogglePause}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-navy hover:bg-slate-50"
+                >
+                  {isPaused ? (
+                    <>
+                      <Play className="h-4 w-4" />
+                      <span>Resume</span>
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="h-4 w-4" />
+                      <span>Pause</span>
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"
