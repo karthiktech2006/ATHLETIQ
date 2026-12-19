@@ -12,6 +12,7 @@ import { SitupAssessmentPage } from "@/pages/athlete/SitupAssessmentPage";
 import { SprintAssessmentPage } from "@/pages/athlete/SprintAssessmentPage";
 import { SquatAssessmentPage } from "@/pages/athlete/SquatAssessmentPage";
 import { VerticalJumpAssessmentPage } from "@/pages/athlete/VerticalJumpAssessmentPage";
+import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { CoachDashboard } from "@/pages/coach/CoachDashboard";
@@ -39,6 +40,7 @@ export function App() {
               <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
               <Route
                 path="/athlete"

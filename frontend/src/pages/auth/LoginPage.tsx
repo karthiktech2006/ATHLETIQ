@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { z } from "zod";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/context/I18nContext";
-import { BrandLogo } from "@/components/common/BrandLogo";
 import { ApiError } from "@/services/api";
 
 const loginSchema = z.object({
@@ -20,6 +21,7 @@ export function LoginPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -45,19 +47,21 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12 dark:bg-navy-950">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-white/10 dark:bg-navy-800">
         <BrandLogo to="/" size="md" />
 
-        <h1 className="mt-6 text-2xl font-bold text-navy">
+        <h1 className="mt-6 font-display text-2xl font-extrabold text-navy dark:text-white">
           {t.auth.loginTitle}
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">{t.auth.loginSubtitle}</p>
+        <p className="mt-1.5 text-sm text-slate-600 dark:text-mutedgray">
+          {t.auth.loginSubtitle}
+        </p>
 
         {serverError && (
           <div
             role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+            className="mt-4 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"
           >
             {serverError}
           </div>
@@ -67,7 +71,7 @@ export function LoginPage() {
           <div>
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-navy"
+              className="block text-sm font-medium text-navy dark:text-slate-200"
             >
               {t.auth.email}
             </label>
@@ -76,29 +80,51 @@ export function LoginPage() {
               type="email"
               autoComplete="email"
               {...register("email")}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-navy focus:border-electric focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-navy focus:border-electric focus:outline-none dark:border-white/15 dark:bg-navy-900 dark:text-white"
             />
             {errors.email && (
-              <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
+              <p className="mt-1 text-xs text-danger">{errors.email.message}</p>
             )}
           </div>
 
           <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-navy"
-            >
-              {t.auth.password}
-            </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              {...register("password")}
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-navy focus:border-electric focus:outline-none"
-            />
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="password"
+                className="block text-sm font-medium text-navy dark:text-slate-200"
+              >
+                {t.auth.password}
+              </label>
+              <Link
+                to="/forgot-password"
+                className="text-xs font-medium text-electric hover:underline dark:text-cyanbrand"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <div className="relative mt-1.5">
+              <input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                {...register("password")}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm text-navy focus:border-electric focus:outline-none dark:border-white/15 dark:bg-navy-900 dark:text-white"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-navy dark:hover:text-white"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
             {errors.password && (
-              <p className="mt-1 text-xs text-red-600">
+              <p className="mt-1 text-xs text-danger">
                 {errors.password.message}
               </p>
             )}
@@ -107,17 +133,18 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-electric px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-electric-dark disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-electric px-4 py-3 text-sm font-semibold text-white transition hover:bg-electric-dark disabled:opacity-60"
           >
-            {isSubmitting ? "Signing in..." : t.auth.submitLogin}
+            <span>{isSubmitting ? "Signing in..." : t.auth.submitLogin}</span>
+            <ArrowRight className="h-4 w-4" />
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-slate-600 dark:text-mutedgray">
           {t.auth.noAccount}{" "}
           <Link
             to="/register"
-            className="font-semibold text-electric hover:underline"
+            className="font-semibold text-electric hover:underline dark:text-cyanbrand"
           >
             {t.nav.register}
           </Link>
