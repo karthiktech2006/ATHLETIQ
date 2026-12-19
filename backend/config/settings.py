@@ -39,6 +39,8 @@ INSTALLED_APPS = [
     "apps.assessments",
     "apps.coaches",
     "apps.scoring",
+    "apps.leaderboards",
+    "apps.analytics",
 ]
 
 MIDDLEWARE = [

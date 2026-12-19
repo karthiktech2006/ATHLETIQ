@@ -168,3 +168,77 @@ export const scoringApi = {
       "/scoring/recommendations/"
     ),
 };
+
+export const coachApi = {
+  getVerificationQueue: () =>
+    apiRequest<{ count: number; results: Assessment[] }>(
+      "/coaches/verifications/queue/"
+    ),
+  decideVerification: (
+    assessmentId: number,
+    payload: {
+      decision: "APPROVED" | "REJECTED";
+      reason?: string;
+      feedback_comment?: string;
+    }
+  ) =>
+    apiRequest<{ assessment: Assessment }>(
+      `/coaches/verifications/${assessmentId}/decide/`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
+};
+
+export interface LeaderboardEntry {
+  rank: number;
+  assessment_id: number;
+  athlete_name: string;
+  state: string;
+  district: string;
+  assessment_type: string;
+  valid_reps: number;
+  measurement_unit: string;
+  score: number | null;
+  status: string;
+  is_provisional_benchmark: boolean;
+}
+
+export const leaderboardApi = {
+  list: (params?: { assessment_type?: string; state?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.assessment_type) qs.set("assessment_type", params.assessment_type);
+    if (params?.state) qs.set("state", params.state);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiRequest<{ count: number; results: LeaderboardEntry[] }>(
+      `/leaderboards/${suffix}`
+    );
+  },
+};
+
+export interface AnalyticsOverview {
+  total_athletes: number;
+  total_coaches: number;
+  verified_coaches: number;
+  completed_assessments: number;
+  pending_verifications: number;
+  state_distribution: Array<{ state: string; count: number }>;
+  assessment_type_distribution: Array<{ assessment_type: string; count: number }>;
+}
+
+export const analyticsApi = {
+  getOverview: () => apiRequest<AnalyticsOverview>("/analytics/overview/"),
+  getAuditLogs: () =>
+    apiRequest<{
+      count: number;
+      results: Array<{
+        id: number;
+        actor_email: string | null;
+        action: string;
+        target_type: string;
+        target_id: string;
+        created_at: string;
+      }>;
+    }>("/auth/audit-logs/"),
+};

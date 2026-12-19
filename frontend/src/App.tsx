@@ -15,6 +15,7 @@ import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { CoachDashboard } from "@/pages/coach/CoachDashboard";
 import { LandingPage } from "@/pages/public/LandingPage";
+import { LeaderboardPage } from "@/pages/public/LeaderboardPage";
 import { ProtectedRoute } from "@/routes/ProtectedRoute";
 
 const queryClient = new QueryClient({
@@ -129,7 +130,7 @@ export function App() {
                 path="/leaderboard"
                 element={
                   <ProtectedRoute>
-                    <AthleteDashboard />
+                    <LeaderboardPage />
                   </ProtectedRoute>
                 }
               />
