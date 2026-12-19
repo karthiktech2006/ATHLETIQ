@@ -409,12 +409,19 @@ export function LandingPage() {
         className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"
       >
         <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200 shadow-lg dark:border-white/10">
             <img
               src="/images/grassroots-athletes.jpg"
               alt="Young Indian athletes training on a local sports ground with smartphone pose capture"
               className="h-full w-full object-cover"
             />
+            <div className="absolute bottom-3 right-3 w-24 overflow-hidden rounded-2xl border-2 border-cyanbrand/80 bg-navy-950 shadow-2xl sm:bottom-4 sm:right-4 sm:w-28">
+              <img
+                src="/images/squat-ai-preview.png"
+                alt="Live AI pose skeleton and repetition counter preview"
+                className="h-auto w-full object-cover"
+              />
+            </div>
           </div>
 
           <div>
