@@ -47,9 +47,11 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-canvas px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
         <Link to="/" className="inline-flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy text-xs font-extrabold text-white">
-            AQ
-          </div>
+          <img
+            src="/logo.png"
+            alt="ATHLETIQ logo"
+            className="h-8 w-8 rounded-lg object-cover"
+          />
           <span className="text-base font-bold text-navy">{t.brandName}</span>
         </Link>
 

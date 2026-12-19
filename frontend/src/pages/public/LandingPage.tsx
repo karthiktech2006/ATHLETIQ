@@ -19,9 +19,11 @@ export function LandingPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy font-extrabold text-white">
-              AQ
-            </div>
+            <img
+              src="/logo.png"
+              alt="ATHLETIQ logo"
+              className="h-9 w-9 rounded-lg object-cover"
+            />
             <span className="text-lg font-bold tracking-tight">
               {t.brandName}
             </span>
@@ -58,7 +60,7 @@ export function LandingPage() {
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
         <div className="max-w-3xl">
           <span className="inline-flex items-center rounded-full bg-athletic-light px-3 py-1 text-xs font-semibold text-athletic-dark">
-            SIH25073 · Standardized Sports Talent Assessment
+            Standardized Sports Talent Assessment
           </span>
           <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-navy sm:text-5xl">
             {t.tagline}

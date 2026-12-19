@@ -130,14 +130,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex h-full flex-col bg-navy text-white">
       <div className="flex items-center justify-between border-b border-navy-800 px-5 py-5">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-athletic font-extrabold text-white">
-            AQ
-          </div>
-          <div>
-            <div className="text-base font-bold tracking-tight">
-              {t.brandName}
-            </div>
-            <div className="text-[11px] text-slate-400">SIH25073</div>
+          <img
+            src="/logo.png"
+            alt="ATHLETIQ logo"
+            className="h-9 w-9 rounded-lg object-cover"
+          />
+          <div className="text-base font-bold tracking-tight">
+            {t.brandName}
           </div>
         </Link>
         <button
