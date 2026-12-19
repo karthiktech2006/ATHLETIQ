@@ -16,6 +16,7 @@ import {
 import { AppShell } from "@/components/layout/AppShell";
 import { ApiError, assessmentApi } from "@/services/api";
 import { drawPoseSkeleton } from "@/utils/poseCanvas";
+import { evaluatePersonCount, FPSMonitor } from "@/utils/poseQuality";
 import { extractSquatLandmarksFromMediaPipe } from "@/utils/squatDetector";
 import {
   VerticalJumpEstimator,
@@ -66,6 +67,7 @@ export function VerticalJumpAssessmentPage() {
   const confSamplesRef = useRef<number[]>([]);
   const warningsSetRef = useRef<Set<string>>(new Set());
   const isPausedRef = useRef(false);
+  const fpsMonitorRef = useRef<FPSMonitor>(new FPSMonitor(30));
 
   const [heightCm, setHeightCm] = useState("170");
   const [isInitializing, setIsInitializing] = useState(false);
@@ -73,6 +75,7 @@ export function VerticalJumpAssessmentPage() {
   const [isPaused, setIsPaused] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [liveFps, setLiveFps] = useState(0);
   const [attempts, setAttempts] = useState<JumpAttempt[]>([]);
   const [frameOutput, setFrameOutput] = useState<VerticalJumpFrameOutput>(INITIAL_OUTPUT);
   const [error, setError] = useState<string | null>(null);
@@ -115,9 +118,13 @@ export function VerticalJumpAssessmentPage() {
 
     if (video.readyState >= 2 && !isPausedRef.current) {
       const now = performance.now();
+      setLiveFps(fpsMonitorRef.current.recordFrame(now));
       const res = lm.detectForVideo(video, now);
-      const pose = res.landmarks?.[0];
-      if (pose?.length) {
+      const poses = res.landmarks ?? [];
+      const personCheck = evaluatePersonCount(poses.length);
+
+      if (personCheck.isAcceptable) {
+        const pose = poses[0];
         const out = estimatorRef.current.processLandmarks(
           extractSquatLandmarksFromMediaPipe(pose),
           now - startPerfRef.current
@@ -134,11 +141,12 @@ export function VerticalJumpAssessmentPage() {
         if (ctx && canvasRef.current) {
           ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
         }
+        if (personCheck.warning) warningsSetRef.current.add(personCheck.warning);
         setFrameOutput((prev) => ({
           ...prev,
           poseConfidence: 0,
           quality: "OCCLUDED",
-          feedback: "No athlete detected in frame. Step fully into view.",
+          feedback: personCheck.warning ?? "Step fully into view.",
         }));
       }
     }
@@ -182,13 +190,13 @@ export function VerticalJumpAssessmentPage() {
           landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
             baseOptions: { modelAssetPath, delegate: "GPU" },
             runningMode: "VIDEO",
-            numPoses: 1,
+            numPoses: 2,
           });
         } catch {
           landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
             baseOptions: { modelAssetPath, delegate: "CPU" },
             runningMode: "VIDEO",
-            numPoses: 1,
+            numPoses: 2,
           });
         }
       }
@@ -308,9 +316,14 @@ export function VerticalJumpAssessmentPage() {
               vertical jumps with full body in view.
             </p>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-navy dark:border-white/10 dark:bg-navy-800 dark:text-white">
-            <Activity className="h-4 w-4 text-electric dark:text-cyanbrand" />
-            <span>Timer: {formatTime(elapsedSeconds)}</span>
+          <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-navy dark:border-white/10 dark:bg-navy-800 dark:text-white">
+            <span className="flex items-center gap-2">
+              <Activity className="h-4 w-4 text-electric dark:text-cyanbrand" />
+              <span>Timer: {formatTime(elapsedSeconds)}</span>
+            </span>
+            <span className="border-l border-slate-200 pl-3 text-xs text-slate-500 dark:border-white/10 dark:text-mutedgray">
+              {liveFps} FPS
+            </span>
           </div>
         </div>
 

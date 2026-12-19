@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ApiError, assessmentApi } from "@/services/api";
+import { evaluatePersonCount, FPSMonitor } from "@/utils/poseQuality";
 import {
   extractSquatLandmarksFromMediaPipe,
   SquatDetector,
@@ -59,6 +60,7 @@ export function SquatAssessmentPage() {
   const startPerfMsRef = useRef<number>(0);
   const confidenceSamplesRef = useRef<number[]>([]);
   const warningsSetRef = useRef<Set<string>>(new Set());
+  const fpsMonitorRef = useRef<FPSMonitor>(new FPSMonitor(30));
 
   const [isInitializing, setIsInitializing] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -67,6 +69,7 @@ export function SquatAssessmentPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [liveFps, setLiveFps] = useState(0);
   const [frameOutput, setFrameOutput] = useState<SquatFrameOutput>(INITIAL_OUTPUT);
 
   const stopCamera = useCallback(() => {
@@ -161,7 +164,7 @@ export function SquatAssessmentPage() {
       const gpuLandmarker = await PoseLandmarker.createFromOptions(vision, {
         baseOptions: { modelAssetPath, delegate: "GPU" },
         runningMode: "VIDEO",
-        numPoses: 1,
+        numPoses: 2,
       });
       landmarkerRef.current = gpuLandmarker;
       return gpuLandmarker;
@@ -169,7 +172,7 @@ export function SquatAssessmentPage() {
       const cpuLandmarker = await PoseLandmarker.createFromOptions(vision, {
         baseOptions: { modelAssetPath, delegate: "CPU" },
         runningMode: "VIDEO",
-        numPoses: 1,
+        numPoses: 2,
       });
       landmarkerRef.current = cpuLandmarker;
       return cpuLandmarker;
@@ -183,10 +186,13 @@ export function SquatAssessmentPage() {
 
     if (video.readyState >= 2 && !isPausedRef.current) {
       const nowMs = performance.now();
+      setLiveFps(fpsMonitorRef.current.recordFrame(nowMs));
       const result = landmarker.detectForVideo(video, nowMs);
-      const pose = result.landmarks?.[0];
+      const poses = result.landmarks ?? [];
+      const personCheck = evaluatePersonCount(poses.length);
 
-      if (pose && pose.length > 0) {
+      if (personCheck.isAcceptable) {
+        const pose = poses[0];
         const mapped = extractSquatLandmarksFromMediaPipe(pose);
         const output = detectorRef.current.processLandmarks(
           mapped,
@@ -205,13 +211,16 @@ export function SquatAssessmentPage() {
         if (ctx && canvasRef.current) {
           ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
         }
+        if (personCheck.warning) {
+          warningsSetRef.current.add(personCheck.warning);
+        }
         setFrameOutput((prev) => ({
           ...prev,
           kneeAngleDeg: null,
           hipAngleDeg: null,
           poseConfidence: 0,
           quality: "OCCLUDED",
-          feedback: "No athlete detected in frame. Step into view.",
+          feedback: personCheck.warning ?? "Adjust camera framing.",
         }));
       }
     }
@@ -530,6 +539,10 @@ export function SquatAssessmentPage() {
                   <dd className="font-semibold text-navy">
                     {frameOutput.quality}
                   </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600">Processing Rate</dt>
+                  <dd className="font-semibold text-navy">{liveFps} FPS</dd>
                 </div>
               </dl>
             </div>

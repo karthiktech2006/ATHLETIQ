@@ -15,6 +15,7 @@ import {
 import { AppShell } from "@/components/layout/AppShell";
 import { ApiError, assessmentApi } from "@/services/api";
 import { drawPoseSkeleton } from "@/utils/poseCanvas";
+import { evaluatePersonCount, FPSMonitor } from "@/utils/poseQuality";
 import { SitupDetector, type SitupFrameOutput } from "@/utils/situpDetector";
 import { extractSquatLandmarksFromMediaPipe } from "@/utils/squatDetector";
 
@@ -41,12 +42,14 @@ export function SitupAssessmentPage() {
   const confRef = useRef<number[]>([]);
   const warningsSetRef = useRef<Set<string>>(new Set());
   const isPausedRef = useRef(false);
+  const fpsMonitorRef = useRef<FPSMonitor>(new FPSMonitor(30));
 
   const [isInitializing, setIsInitializing] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [liveFps, setLiveFps] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [output, setOutput] = useState<SitupFrameOutput>(INITIAL_OUTPUT);
 
@@ -86,9 +89,13 @@ export function SitupAssessmentPage() {
 
     if (video.readyState >= 2 && !isPausedRef.current) {
       const now = performance.now();
+      setLiveFps(fpsMonitorRef.current.recordFrame(now));
       const res = lm.detectForVideo(video, now);
-      const pose = res.landmarks?.[0];
-      if (pose?.length) {
+      const poses = res.landmarks ?? [];
+      const personCheck = evaluatePersonCount(poses.length);
+
+      if (personCheck.isAcceptable) {
+        const pose = poses[0];
         const frame = detectorRef.current.processLandmarks(
           extractSquatLandmarksFromMediaPipe(pose),
           now - startPerfRef.current
@@ -102,12 +109,13 @@ export function SitupAssessmentPage() {
         if (ctx && canvasRef.current) {
           ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
         }
+        if (personCheck.warning) warningsSetRef.current.add(personCheck.warning);
         setOutput((prev) => ({
           ...prev,
           hipAngleDeg: null,
           poseConfidence: 0,
           quality: "OCCLUDED",
-          feedback: "No athlete detected in frame. Position in side view.",
+          feedback: personCheck.warning ?? "Adjust side-view framing.",
         }));
       }
     }
@@ -142,13 +150,13 @@ export function SitupAssessmentPage() {
           landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
             baseOptions: { modelAssetPath, delegate: "GPU" },
             runningMode: "VIDEO",
-            numPoses: 1,
+            numPoses: 2,
           });
         } catch {
           landmarkerRef.current = await PoseLandmarker.createFromOptions(vision, {
             baseOptions: { modelAssetPath, delegate: "CPU" },
             runningMode: "VIDEO",
-            numPoses: 1,
+            numPoses: 2,
           });
         }
       }
@@ -426,6 +434,14 @@ export function SitupAssessmentPage() {
                   </dt>
                   <dd className="font-semibold text-navy dark:text-white">
                     {output.quality}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-slate-600 dark:text-mutedgray">
+                    Processing Rate
+                  </dt>
+                  <dd className="font-semibold text-navy dark:text-white">
+                    {liveFps} FPS
                   </dd>
                 </div>
               </dl>
