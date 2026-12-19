@@ -1,6 +1,6 @@
 import math
 from ai_engine.detectors.situp import SitupDetector, SitupState
-from ai_engine.detectors.vertical_jump import VerticalJumpEstimator
+from ai_engine.detectors.vertical_jump import JumpState, VerticalJumpEstimator
 from ai_engine.validators.pose_validator import Landmark2D
 
 
@@ -59,19 +59,51 @@ def test_vertical_jump_estimator_records_attempt():
     }
     assert estimator.calibrate_standing(standing) is True
 
-    # Peak jump: hip moves up by 0.12 normalized units
+    # Peak jump: both hips AND ankles move up
     peak = dict(standing)
     peak["left_hip"] = Landmark2D(0.45, 0.43, 0.95)
     peak["right_hip"] = Landmark2D(0.55, 0.43, 0.95)
+    peak["left_ankle"] = Landmark2D(0.45, 0.78, 0.95)
+    peak["right_ankle"] = Landmark2D(0.55, 0.78, 0.95)
     estimator.process_landmarks(peak, 200)
+    estimator.process_landmarks(peak, 250)
 
     # Landing back at baseline
-    _, _, attempt = estimator.process_landmarks(standing, 500)
+    out = estimator.process_landmarks(standing, 500)
+    attempt = out.latest_attempt
     assert attempt is not None
     assert attempt.attempt_number == 1
+    assert attempt.is_valid is True
     assert attempt.normalized_displacement > 0.1
     assert attempt.estimated_height_cm is not None
     assert attempt.is_calibrated_approximation is True
+
+
+def test_vertical_jump_rejects_hip_movement_without_ankle_clearance():
+    estimator = VerticalJumpEstimator(athlete_height_cm=170.0)
+    standing = {
+        "left_shoulder": Landmark2D(0.45, 0.25, 0.95),
+        "right_shoulder": Landmark2D(0.55, 0.25, 0.95),
+        "left_hip": Landmark2D(0.45, 0.55, 0.95),
+        "right_hip": Landmark2D(0.55, 0.55, 0.95),
+        "left_knee": Landmark2D(0.45, 0.72, 0.95),
+        "right_knee": Landmark2D(0.55, 0.72, 0.95),
+        "left_ankle": Landmark2D(0.45, 0.90, 0.95),
+        "right_ankle": Landmark2D(0.55, 0.90, 0.95),
+    }
+    estimator.calibrate_standing(standing)
+    assert estimator.state == JumpState.IDLE
+
+    # Move hips up without lifting ankles off ground
+    fake = dict(standing)
+    fake["left_hip"] = Landmark2D(0.45, 0.45, 0.95)
+    fake["right_hip"] = Landmark2D(0.55, 0.45, 0.95)
+    estimator.process_landmarks(fake, 200)
+    estimator.process_landmarks(fake, 250)
+    out = estimator.process_landmarks(standing, 500)
+    assert out.latest_attempt is not None
+    assert out.latest_attempt.is_valid is False
+    assert "ankle" in out.latest_attempt.rejection_reason.lower()
 
 
 def test_situp_flags_foot_movement_and_neck_flexion_for_review():
