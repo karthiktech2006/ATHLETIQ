@@ -77,3 +77,30 @@ export interface SquatSubmitPayload {
     timestamp_ms: number;
   }>;
 }
+
+export interface SportRecommendation {
+  id: number;
+  assessment: number | null;
+  sport_name: string;
+  suitability_band: "HIGH_ALIGNMENT" | "MODERATE_ALIGNMENT" | "EXPLORATORY";
+  explanation: string;
+  disclaimer: string;
+  created_at: string;
+}
+
+export interface PerformanceBenchmark {
+  id: number;
+  assessment_type: AssessmentType;
+  age_group: string;
+  gender: string;
+  metric_name: string;
+  unit: string;
+  min_value: number;
+  target_value: number;
+  excellent_value: number;
+  version: string;
+  is_provisional: boolean;
+  is_active: boolean;
+  notes: string;
+  updated_at: string;
+}

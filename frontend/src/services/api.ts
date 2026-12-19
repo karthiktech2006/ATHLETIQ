@@ -1,5 +1,10 @@
 import type { AuthResponse, User, AthleteProfile } from "@/types/auth";
-import type { Assessment, SquatSubmitPayload } from "@/types/assessment";
+import type {
+  Assessment,
+  PerformanceBenchmark,
+  SportRecommendation,
+  SquatSubmitPayload,
+} from "@/types/assessment";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
@@ -146,4 +151,15 @@ export const assessmentApi = {
     apiRequest<Assessment>(`/assessments/${id}/request-verification/`, {
       method: "POST",
     }),
+};
+
+export const scoringApi = {
+  getBenchmarks: () =>
+    apiRequest<{ count: number; results: PerformanceBenchmark[] }>(
+      "/scoring/benchmarks/"
+    ),
+  getMyRecommendations: () =>
+    apiRequest<{ count: number; results: SportRecommendation[] }>(
+      "/scoring/recommendations/"
+    ),
 };

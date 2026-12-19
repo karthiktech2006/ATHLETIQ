@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import UserRole
 from apps.accounts.permissions import IsAthlete
 from apps.accounts.views import record_audit_event
+from apps.scoring.services import evaluate_squat_assessment
 from .models import Assessment, AssessmentStatus
 from .serializers import AssessmentSerializer, SquatAssessmentSubmitSerializer
 
@@ -48,6 +49,7 @@ class SquatAssessmentSubmitView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         assessment = serializer.save()
+        evaluate_squat_assessment(assessment)
 
         record_audit_event(
             request=request,

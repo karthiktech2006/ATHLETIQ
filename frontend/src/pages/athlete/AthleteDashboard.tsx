@@ -1,16 +1,32 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Activity, ArrowRight, CheckCircle2, Info, UserCheck } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  CheckCircle2,
+  Compass,
+  Info,
+  UserCheck,
+} from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { AppShell } from "@/components/layout/AppShell";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/context/I18nContext";
-import { assessmentApi, athleteApi } from "@/services/api";
+import { assessmentApi, athleteApi, scoringApi } from "@/services/api";
 
 export function AthleteDashboard() {
   const { user } = useAuth();
   const { t } = useI18n();
 
-  const { data: profile, isLoading } = useQuery({
+  const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: ["athlete-profile"],
     queryFn: athleteApi.getMyProfile,
   });
@@ -20,7 +36,21 @@ export function AthleteDashboard() {
     queryFn: assessmentApi.list,
   });
 
+  const { data: recommendationsData } = useQuery({
+    queryKey: ["my-recommendations"],
+    queryFn: scoringApi.getMyRecommendations,
+  });
+
   const assessments = assessmentsData?.results ?? [];
+  const recommendations = recommendationsData?.results ?? [];
+
+  const chartData = [...assessments]
+    .reverse()
+    .map((a, idx) => ({
+      label: `#${idx + 1}`,
+      validReps: a.result?.valid_reps ?? 0,
+      score: a.result?.score ?? 0,
+    }));
 
   return (
     <AppShell>
@@ -57,7 +87,9 @@ export function AthleteDashboard() {
               <UserCheck className="h-5 w-5 text-electric" />
             </div>
             <div className="mt-3 text-3xl font-bold text-navy">
-              {isLoading ? "—" : `${profile?.profile_completion_percent ?? 0}%`}
+              {profileLoading
+                ? "—"
+                : `${profile?.profile_completion_percent ?? 0}%`}
             </div>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div
@@ -104,19 +136,158 @@ export function AthleteDashboard() {
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-slate-600">
-                {t.dashboard.assessmentReadiness}
+                Latest Provisional Score
               </span>
               <Activity className="h-5 w-5 text-navy" />
             </div>
-            <div className="mt-3 text-sm font-semibold text-navy">
-              Squat Assessment (Milestone 2)
+            <div className="mt-3 text-3xl font-bold text-navy">
+              {assessments[0]?.result?.score !== null &&
+              assessments[0]?.result?.score !== undefined
+                ? `${assessments[0].result.score} / 100`
+                : "—"}
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500">
-              Real-time MediaPipe pose landmarking, knee/hip angle tracking,
-              and repetition state machine are next in our build queue.
+            <p className="mt-2 text-xs text-slate-500">
+              {assessments[0]?.result?.benchmark_version
+                ? `Benchmark: ${assessments[0].result.benchmark_version}`
+                : "Complete an assessment to generate a traceable score."}
             </p>
           </div>
         </div>
+
+        {/* Performance Trends & Sport Recommendations */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-base font-bold text-navy">
+              Assessment Trend (Valid Reps & Score)
+            </h2>
+            {chartData.length === 0 ? (
+              <div className="flex h-56 items-center justify-center text-sm text-slate-500">
+                Complete at least one assessment to view performance trends.
+              </div>
+            ) : (
+              <div className="mt-4 h-56 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                    <YAxis tick={{ fontSize: 12 }} />
+                    <Tooltip />
+                    <Area
+                      type="monotone"
+                      dataKey="validReps"
+                      name="Valid Reps"
+                      stroke="#16A34A"
+                      fill="#DCFCE7"
+                      strokeWidth={2}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="score"
+                      name="Provisional Score"
+                      stroke="#2563EB"
+                      fill="#DBEAFE"
+                      strokeWidth={2}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex items-center gap-2">
+              <Compass className="h-5 w-5 text-electric" />
+              <h2 className="text-base font-bold text-navy">
+                Explainable Sport Recommendations
+              </h2>
+            </div>
+            {recommendations.length === 0 ? (
+              <p className="mt-4 text-sm text-slate-500">
+                Recommendations are generated automatically from your measured
+                assessment results.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {recommendations.slice(0, 3).map((rec) => (
+                  <div
+                    key={rec.id}
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-3.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-navy">
+                        {rec.sport_name}
+                      </span>
+                      <span className="rounded-full bg-electric-light px-2.5 py-0.5 text-[11px] font-semibold text-electric-dark">
+                        {rec.suitability_band.replace("_", " ")}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+                      {rec.explanation}
+                    </p>
+                  </div>
+                ))}
+                <p className="text-[11px] text-slate-500">
+                  {recommendations[0].disclaimer}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Assessment History */}
+        {assessments.length > 0 && (
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-base font-bold text-navy">
+              Recent Assessments
+            </h2>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                  <tr>
+                    <th className="py-2 pr-4">Date</th>
+                    <th className="py-2 pr-4">Test</th>
+                    <th className="py-2 pr-4">Valid Reps</th>
+                    <th className="py-2 pr-4">Score</th>
+                    <th className="py-2 pr-4">Status</th>
+                    <th className="py-2">Report</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {assessments.map((a) => (
+                    <tr key={a.id}>
+                      <td className="py-2.5 pr-4 text-slate-600">
+                        {new Date(a.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="py-2.5 pr-4 font-semibold text-navy">
+                        {a.assessment_type}
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        {a.result?.valid_reps ?? 0}
+                      </td>
+                      <td className="py-2.5 pr-4">
+                        {a.result?.score !== null &&
+                        a.result?.score !== undefined
+                          ? a.result.score
+                          : "—"}
+                      </td>
+                      <td className="py-2.5 pr-4 text-xs font-medium">
+                        {a.status}
+                      </td>
+                      <td className="py-2.5">
+                        <Link
+                          to={`/athlete/assessments/${a.id}`}
+                          className="font-semibold text-electric hover:underline"
+                        >
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-canvas-warm p-4 text-xs text-slate-700">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-electric" />

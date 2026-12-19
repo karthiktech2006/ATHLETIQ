@@ -5,6 +5,7 @@ import { I18nProvider } from "@/context/I18nContext";
 import { AdminDashboard } from "@/pages/admin/AdminDashboard";
 import { AssessmentReportPage } from "@/pages/athlete/AssessmentReportPage";
 import { AthleteDashboard } from "@/pages/athlete/AthleteDashboard";
+import { AthleteProfilePage } from "@/pages/athlete/AthleteProfilePage";
 import { SquatAssessmentPage } from "@/pages/athlete/SquatAssessmentPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
@@ -53,6 +54,14 @@ export function App() {
                 element={
                   <ProtectedRoute allowedRoles={["ATHLETE"]}>
                     <AssessmentReportPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/athlete/profile"
+                element={
+                  <ProtectedRoute allowedRoles={["ATHLETE"]}>
+                    <AthleteProfilePage />
                   </ProtectedRoute>
                 }
               />
