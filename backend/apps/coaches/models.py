@@ -72,6 +72,10 @@ class CoachFeedback(models.Model):
         related_name="given_feedback",
     )
     comment = models.TextField()
+    strengths = models.TextField(blank=True)
+    areas_for_improvement = models.TextField(blank=True)
+    suggested_training = models.TextField(blank=True)
+    followup_recommendation = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

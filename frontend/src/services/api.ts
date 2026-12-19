@@ -169,7 +169,119 @@ export const scoringApi = {
     ),
 };
 
+export interface CoachOverview {
+  total_athletes: number;
+  pending_reviews: number;
+  verified_assessments: number;
+  rejected_assessments: number;
+  recent_submissions: Assessment[];
+}
+
+export interface CoachAthleteSummary {
+  athlete_id: number;
+  full_name: string;
+  email: string;
+  state: string;
+  district: string;
+  gender: string;
+  date_of_birth: string | null;
+  primary_sport_interest: string;
+  total_assessments: number;
+  verified_assessments: number;
+  latest_assessment: {
+    id: number;
+    assessment_type: string;
+    status: string;
+    valid_reps: number;
+    measurement_unit: string;
+    score: number | null;
+    created_at: string;
+  } | null;
+}
+
+export interface CoachFeedbackItem {
+  id: number;
+  assessment: number;
+  coach: number;
+  coach_name: string;
+  comment: string;
+  strengths: string;
+  areas_for_improvement: string;
+  suggested_training: string;
+  followup_recommendation: string;
+  created_at: string;
+}
+
+export interface CoachVerificationItem {
+  id: number;
+  assessment: number;
+  coach: number;
+  coach_name: string;
+  decision: "APPROVED" | "REJECTED";
+  reason: string;
+  created_at: string;
+}
+
+export interface CoachAthleteDetail {
+  profile: AthleteProfile;
+  assessments: Assessment[];
+  personal_bests: Array<{
+    assessment_id: number;
+    assessment_type: string;
+    valid_reps: number;
+    measurement_unit: string;
+    score: number | null;
+    recorded_at: string;
+  }>;
+  verifications: CoachVerificationItem[];
+  feedback: CoachFeedbackItem[];
+}
+
 export const coachApi = {
+  getOverview: () => apiRequest<CoachOverview>("/coaches/overview/"),
+  listAthletes: (params?: {
+    search?: string;
+    state?: string;
+    sport?: string;
+    assessment_type?: string;
+    verified_only?: boolean;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params?.search) qs.set("search", params.search);
+    if (params?.state) qs.set("state", params.state);
+    if (params?.sport) qs.set("sport", params.sport);
+    if (params?.assessment_type) qs.set("assessment_type", params.assessment_type);
+    if (params?.verified_only) qs.set("verified_only", "true");
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return apiRequest<{ count: number; results: CoachAthleteSummary[] }>(
+      `/coaches/athletes/${suffix}`
+    );
+  },
+  getAthleteDetail: (athleteId: number) =>
+    apiRequest<CoachAthleteDetail>(`/coaches/athletes/${athleteId}/`),
+  getAssessmentReview: (assessmentId: number) =>
+    apiRequest<{
+      assessment: Assessment;
+      feedback: CoachFeedbackItem[];
+      verification: CoachVerificationItem | null;
+    }>(`/coaches/assessments/${assessmentId}/review/`),
+  submitFeedback: (
+    assessmentId: number,
+    payload: {
+      comment: string;
+      strengths?: string;
+      areas_for_improvement?: string;
+      suggested_training?: string;
+      followup_recommendation?: string;
+    }
+  ) =>
+    apiRequest<CoachFeedbackItem>(
+      `/coaches/assessments/${assessmentId}/feedback/`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    ),
   getVerificationQueue: () =>
     apiRequest<{ count: number; results: Assessment[] }>(
       "/coaches/verifications/queue/"

@@ -28,4 +28,24 @@ class CoachFeedbackSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CoachFeedback
-        fields = ["id", "assessment", "coach", "coach_name", "comment", "created_at"]
+        fields = [
+            "id",
+            "assessment",
+            "coach",
+            "coach_name",
+            "comment",
+            "strengths",
+            "areas_for_improvement",
+            "suggested_training",
+            "followup_recommendation",
+            "created_at",
+        ]
+        read_only_fields = ["id", "assessment", "coach", "coach_name", "created_at"]
+
+
+class StructuredFeedbackInputSerializer(serializers.Serializer):
+    comment = serializers.CharField(min_length=2)
+    strengths = serializers.CharField(required=False, allow_blank=True, default="")
+    areas_for_improvement = serializers.CharField(required=False, allow_blank=True, default="")
+    suggested_training = serializers.CharField(required=False, allow_blank=True, default="")
+    followup_recommendation = serializers.CharField(required=False, allow_blank=True, default="")

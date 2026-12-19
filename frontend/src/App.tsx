@@ -15,6 +15,9 @@ import { VerticalJumpAssessmentPage } from "@/pages/athlete/VerticalJumpAssessme
 import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
+import { CoachAssessmentReviewPage } from "@/pages/coach/CoachAssessmentReviewPage";
+import { CoachAthleteDetailPage } from "@/pages/coach/CoachAthleteDetailPage";
+import { CoachAthletesPage } from "@/pages/coach/CoachAthletesPage";
 import { CoachDashboard } from "@/pages/coach/CoachDashboard";
 import { LandingPage } from "@/pages/public/LandingPage";
 import { LeaderboardPage } from "@/pages/public/LeaderboardPage";
@@ -111,6 +114,38 @@ export function App() {
                 element={
                   <ProtectedRoute allowedRoles={["ATHLETE"]}>
                     <AthleteDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/coach"
+                element={
+                  <ProtectedRoute allowedRoles={["COACH"]}>
+                    <CoachDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/coach/athletes"
+                element={
+                  <ProtectedRoute allowedRoles={["COACH"]}>
+                    <CoachAthletesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/coach/athletes/:athleteId"
+                element={
+                  <ProtectedRoute allowedRoles={["COACH"]}>
+                    <CoachAthleteDetailPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/coach/assessments/:assessmentId/review"
+                element={
+                  <ProtectedRoute allowedRoles={["COACH"]}>
+                    <CoachAssessmentReviewPage />
                   </ProtectedRoute>
                 }
               />
