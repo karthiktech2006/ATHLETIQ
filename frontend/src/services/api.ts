@@ -1,4 +1,5 @@
 import type { AuthResponse, User, AthleteProfile } from "@/types/auth";
+import type { Assessment, SquatSubmitPayload } from "@/types/assessment";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
@@ -129,5 +130,20 @@ export const athleteApi = {
     apiRequest<AthleteProfile>("/athletes/me/", {
       method: "PATCH",
       body: JSON.stringify(payload),
+    }),
+};
+
+export const assessmentApi = {
+  list: () =>
+    apiRequest<{ count: number; results: Assessment[] }>("/assessments/"),
+  get: (id: number) => apiRequest<Assessment>(`/assessments/${id}/`),
+  submitSquat: (payload: SquatSubmitPayload) =>
+    apiRequest<Assessment>("/assessments/squat/submit/", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  requestVerification: (id: number) =>
+    apiRequest<Assessment>(`/assessments/${id}/request-verification/`, {
+      method: "POST",
     }),
 };

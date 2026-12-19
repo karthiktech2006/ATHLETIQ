@@ -4,7 +4,7 @@ import { Activity, ArrowRight, CheckCircle2, Info, UserCheck } from "lucide-reac
 import { AppShell } from "@/components/layout/AppShell";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/context/I18nContext";
-import { athleteApi } from "@/services/api";
+import { assessmentApi, athleteApi } from "@/services/api";
 
 export function AthleteDashboard() {
   const { user } = useAuth();
@@ -14,6 +14,13 @@ export function AthleteDashboard() {
     queryKey: ["athlete-profile"],
     queryFn: athleteApi.getMyProfile,
   });
+
+  const { data: assessmentsData } = useQuery({
+    queryKey: ["my-assessments"],
+    queryFn: assessmentApi.list,
+  });
+
+  const assessments = assessmentsData?.results ?? [];
 
   return (
     <AppShell>
@@ -76,10 +83,21 @@ export function AthleteDashboard() {
               </span>
               <CheckCircle2 className="h-5 w-5 text-athletic" />
             </div>
-            <div className="mt-3 text-3xl font-bold text-navy">0</div>
+            <div className="mt-3 text-3xl font-bold text-navy">
+              {assessmentsData?.count ?? 0}
+            </div>
             <p className="mt-2 text-xs text-slate-500">
-              No assessments recorded yet. Your first squat test will appear
-              here once saved.
+              {assessments.length > 0 ? (
+                <Link
+                  to={`/athlete/assessments/${assessments[0].id}`}
+                  className="font-semibold text-electric hover:underline"
+                >
+                  View latest report ({assessments[0].result?.valid_reps ?? 0}{" "}
+                  valid reps)
+                </Link>
+              ) : (
+                "No assessments recorded yet. Your first squat test will appear here once saved."
+              )}
             </p>
           </div>
 

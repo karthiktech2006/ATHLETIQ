@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     # ATHLETIQ apps
     "apps.accounts",
     "apps.athletes",
+    "apps.assessments",
     "apps.coaches",
 ]
 
