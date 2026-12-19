@@ -1,0 +1,75 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "@/context/AuthContext";
+import { I18nProvider } from "@/context/I18nContext";
+import { AdminDashboard } from "@/pages/admin/AdminDashboard";
+import { AthleteDashboard } from "@/pages/athlete/AthleteDashboard";
+import { LoginPage } from "@/pages/auth/LoginPage";
+import { RegisterPage } from "@/pages/auth/RegisterPage";
+import { CoachDashboard } from "@/pages/coach/CoachDashboard";
+import { LandingPage } from "@/pages/public/LandingPage";
+import { ProtectedRoute } from "@/routes/ProtectedRoute";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      staleTime: 30_000,
+    },
+  },
+});
+
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <I18nProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+
+              <Route
+                path="/athlete/*"
+                element={
+                  <ProtectedRoute allowedRoles={["ATHLETE"]}>
+                    <AthleteDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/coach/*"
+                element={
+                  <ProtectedRoute allowedRoles={["COACH"]}>
+                    <CoachDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/*"
+                element={
+                  <ProtectedRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
+                    <AdminDashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/leaderboard"
+                element={
+                  <ProtectedRoute>
+                    <AthleteDashboard />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </I18nProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

@@ -1,0 +1,1 @@
+"""ATHLETIQ Django apps package."""
