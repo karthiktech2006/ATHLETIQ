@@ -120,3 +120,30 @@ def test_out_of_frame_landmarks_flagged_as_poor_positioning():
     out = detector.process_landmarks(landmarks, timestamp_ms=100)
     assert out.quality == MeasurementQuality.POOR_POSITIONING
     assert out.knee_angle_deg is None
+
+
+def test_side_profile_occlusion_falls_back_to_visible_side():
+    detector = SquatDetector()
+    # Occlude right side, keep left side clearly visible
+    for angle, ts in [(175, 100), (135, 300), (90, 600), (125, 900), (172, 1200)]:
+        lm = make_landmarks_for_knee_angle(angle)
+        lm["right_shoulder"] = Landmark2D(0.5, 0.2, 0.15)
+        lm["right_hip"] = Landmark2D(0.5, 0.5, 0.15)
+        lm["right_knee"] = Landmark2D(0.5, 0.7, 0.15)
+        lm["right_ankle"] = Landmark2D(0.5, 0.85, 0.15)
+        out = detector.process_landmarks(lm, timestamp_ms=ts)
+        assert out.tracked_side == "left"
+        assert out.quality == MeasurementQuality.GOOD
+
+    assert detector.valid_reps == 1
+
+
+def test_excessive_forward_trunk_lean_generates_warning():
+    detector = SquatDetector()
+    lm = make_landmarks_for_knee_angle(175)
+    # Shift shoulder far forward relative to hip
+    lm["left_shoulder"] = Landmark2D(0.15, 0.45, 0.95)
+    lm["right_shoulder"] = Landmark2D(0.15, 0.45, 0.95)
+    out = detector.process_landmarks(lm, timestamp_ms=100)
+    assert out.trunk_lean_deg is not None and out.trunk_lean_deg > 48.0
+    assert any("trunk lean" in w.lower() for w in out.form_warnings)
