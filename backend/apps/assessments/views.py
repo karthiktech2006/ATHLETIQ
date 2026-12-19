@@ -7,9 +7,13 @@ from rest_framework.views import APIView
 from apps.accounts.models import UserRole
 from apps.accounts.permissions import IsAthlete
 from apps.accounts.views import record_audit_event
-from apps.scoring.services import evaluate_squat_assessment
+from apps.scoring.services import evaluate_assessment, evaluate_squat_assessment
 from .models import Assessment, AssessmentStatus
-from .serializers import AssessmentSerializer, SquatAssessmentSubmitSerializer
+from .serializers import (
+    AssessmentSerializer,
+    GenericAssessmentSubmitSerializer,
+    SquatAssessmentSubmitSerializer,
+)
 
 
 class AssessmentListView(generics.ListAPIView):
@@ -61,6 +65,37 @@ class SquatAssessmentSubmitView(APIView):
                 "type": assessment.assessment_type,
                 "valid_reps": assessment.result.valid_reps,
                 "invalid_reps": assessment.result.invalid_reps,
+            },
+        )
+
+        return Response(
+            AssessmentSerializer(assessment).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AssessmentSubmitView(APIView):
+    permission_classes = [IsAuthenticated, IsAthlete]
+
+    def post(self, request):
+        serializer = GenericAssessmentSubmitSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+        serializer.is_valid(raise_exception=True)
+        assessment = serializer.save()
+        evaluate_assessment(assessment)
+
+        record_audit_event(
+            request=request,
+            actor=request.user,
+            action="ASSESSMENT_COMPLETED",
+            target_type="Assessment",
+            target_id=str(assessment.id),
+            metadata={
+                "type": assessment.assessment_type,
+                "valid_reps": assessment.result.valid_reps,
+                "unit": assessment.result.measurement_unit,
             },
         )
 

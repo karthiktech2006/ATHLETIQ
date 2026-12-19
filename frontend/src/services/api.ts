@@ -147,6 +147,11 @@ export const assessmentApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  submitGeneric: (payload: Record<string, unknown>) =>
+    apiRequest<Assessment>("/assessments/submit/", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   requestVerification: (id: number) =>
     apiRequest<Assessment>(`/assessments/${id}/request-verification/`, {
       method: "POST",

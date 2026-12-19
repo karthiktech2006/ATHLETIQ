@@ -97,3 +97,73 @@ def test_athlete_cannot_access_other_athlete_assessment(api_client):
     detail_url = reverse("assessment-detail", kwargs={"pk": assessment.id})
     resp = api_client.get(detail_url)
     assert resp.status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.django_db
+def test_generic_submit_supports_situp_jump_and_sprint(api_client):
+    athlete = User.objects.create_user(
+        email="multi@example.com",
+        full_name="Kiran Patel",
+        password="Password123!",
+        role=UserRole.ATHLETE,
+    )
+    api_client.force_authenticate(user=athlete)
+    submit_url = reverse("assessment-submit")
+
+    situp_resp = api_client.post(
+        submit_url,
+        {
+            "assessment_type": "SIT_UP",
+            "duration_seconds": 40.0,
+            "started_at": timezone.now().isoformat(),
+            "pose_confidence_avg": 0.9,
+            "valid_reps": 24,
+            "invalid_reps": 1,
+            "measurement_unit": "reps",
+            "raw_measurement": {"valid_reps": 24},
+        },
+        format="json",
+    )
+    assert situp_resp.status_code == status.HTTP_201_CREATED
+    assert situp_resp.data["result"]["score"] is not None
+
+    jump_resp = api_client.post(
+        submit_url,
+        {
+            "assessment_type": "VERTICAL_JUMP",
+            "duration_seconds": 15.0,
+            "started_at": timezone.now().isoformat(),
+            "pose_confidence_avg": 0.88,
+            "valid_reps": 3,
+            "measurement_unit": "cm (approx)",
+            "raw_measurement": {
+                "best_estimated_cm": 42.5,
+                "is_monocular_approximation": True,
+            },
+        },
+        format="json",
+    )
+    assert jump_resp.status_code == status.HTTP_201_CREATED
+    assert jump_resp.data["result"]["score"] > 75.0
+
+    sprint_resp = api_client.post(
+        submit_url,
+        {
+            "assessment_type": "SPRINT",
+            "duration_seconds": 4.6,
+            "camera_source": "calibrated_sprint_timer",
+            "started_at": timezone.now().isoformat(),
+            "pose_confidence_avg": 1.0,
+            "valid_reps": 1,
+            "measurement_unit": "m/s",
+            "raw_measurement": {
+                "distance_meters": 30,
+                "elapsed_seconds": 4.6,
+                "avg_speed_mps": 6.52,
+            },
+        },
+        format="json",
+    )
+    assert sprint_resp.status_code == status.HTTP_201_CREATED
+    assert sprint_resp.data["result"]["score"] is not None
+

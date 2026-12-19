@@ -4,9 +4,13 @@ import { AuthProvider } from "@/context/AuthContext";
 import { I18nProvider } from "@/context/I18nContext";
 import { AdminDashboard } from "@/pages/admin/AdminDashboard";
 import { AssessmentReportPage } from "@/pages/athlete/AssessmentReportPage";
+import { AssessmentsHubPage } from "@/pages/athlete/AssessmentsHubPage";
 import { AthleteDashboard } from "@/pages/athlete/AthleteDashboard";
 import { AthleteProfilePage } from "@/pages/athlete/AthleteProfilePage";
+import { SitupAssessmentPage } from "@/pages/athlete/SitupAssessmentPage";
+import { SprintAssessmentPage } from "@/pages/athlete/SprintAssessmentPage";
 import { SquatAssessmentPage } from "@/pages/athlete/SquatAssessmentPage";
+import { VerticalJumpAssessmentPage } from "@/pages/athlete/VerticalJumpAssessmentPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { CoachDashboard } from "@/pages/coach/CoachDashboard";
@@ -45,7 +49,39 @@ export function App() {
                 path="/athlete/assessments"
                 element={
                   <ProtectedRoute allowedRoles={["ATHLETE"]}>
+                    <AssessmentsHubPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/athlete/assessments/squat"
+                element={
+                  <ProtectedRoute allowedRoles={["ATHLETE"]}>
                     <SquatAssessmentPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/athlete/assessments/situp"
+                element={
+                  <ProtectedRoute allowedRoles={["ATHLETE"]}>
+                    <SitupAssessmentPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/athlete/assessments/vertical-jump"
+                element={
+                  <ProtectedRoute allowedRoles={["ATHLETE"]}>
+                    <VerticalJumpAssessmentPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/athlete/assessments/sprint"
+                element={
+                  <ProtectedRoute allowedRoles={["ATHLETE"]}>
+                    <SprintAssessmentPage />
                   </ProtectedRoute>
                 }
               />

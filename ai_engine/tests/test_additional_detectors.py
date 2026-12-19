@@ -1,0 +1,74 @@
+import math
+from ai_engine.detectors.situp import SitupDetector, SitupState
+from ai_engine.detectors.vertical_jump import VerticalJumpEstimator
+from ai_engine.validators.pose_validator import Landmark2D
+
+
+def make_situp_landmarks(hip_angle_deg: float, visibility: float = 0.95) -> dict[str, Landmark2D]:
+    hip = Landmark2D(0.5, 0.7, visibility)
+    knee = Landmark2D(0.7, 0.7, visibility)
+    ankle = Landmark2D(0.85, 0.85, visibility)
+    theta = math.radians(hip_angle_deg)
+    torso_len = 0.25
+    shoulder = Landmark2D(
+        0.5 + torso_len * math.cos(theta),
+        0.7 - torso_len * math.sin(theta),
+        visibility,
+    )
+    return {
+        "left_shoulder": shoulder,
+        "right_shoulder": shoulder,
+        "left_hip": hip,
+        "right_hip": hip,
+        "left_knee": knee,
+        "right_knee": knee,
+        "left_ankle": ankle,
+        "right_ankle": ankle,
+    }
+
+
+def test_situp_valid_rep_and_partial_rejection():
+    detector = SitupDetector()
+    assert detector.process_landmarks(make_situp_landmarks(150), 100).state == SitupState.LYING
+    assert detector.process_landmarks(make_situp_landmarks(105), 300).state == SitupState.ASCENDING
+    assert detector.process_landmarks(make_situp_landmarks(60), 600).state == SitupState.TOP_POSITION
+    assert detector.process_landmarks(make_situp_landmarks(95), 900).state == SitupState.DESCENDING
+    out = detector.process_landmarks(make_situp_landmarks(148), 1200)
+    assert out.state == SitupState.REP_COMPLETED
+    assert out.valid_reps == 1
+
+    # Partial situp
+    detector.process_landmarks(make_situp_landmarks(150), 1400)
+    detector.process_landmarks(make_situp_landmarks(105), 1600)
+    partial = detector.process_landmarks(make_situp_landmarks(145), 1800)
+    assert partial.valid_reps == 1
+    assert partial.invalid_reps == 1
+
+
+def test_vertical_jump_estimator_records_attempt():
+    estimator = VerticalJumpEstimator(athlete_height_cm=170.0)
+    standing = {
+        "left_shoulder": Landmark2D(0.45, 0.25, 0.95),
+        "right_shoulder": Landmark2D(0.55, 0.25, 0.95),
+        "left_hip": Landmark2D(0.45, 0.55, 0.95),
+        "right_hip": Landmark2D(0.55, 0.55, 0.95),
+        "left_knee": Landmark2D(0.45, 0.72, 0.95),
+        "right_knee": Landmark2D(0.55, 0.72, 0.95),
+        "left_ankle": Landmark2D(0.45, 0.90, 0.95),
+        "right_ankle": Landmark2D(0.55, 0.90, 0.95),
+    }
+    assert estimator.calibrate_standing(standing) is True
+
+    # Peak jump: hip moves up by 0.12 normalized units
+    peak = dict(standing)
+    peak["left_hip"] = Landmark2D(0.45, 0.43, 0.95)
+    peak["right_hip"] = Landmark2D(0.55, 0.43, 0.95)
+    estimator.process_landmarks(peak, 200)
+
+    # Landing back at baseline
+    _, _, attempt = estimator.process_landmarks(standing, 500)
+    assert attempt is not None
+    assert attempt.attempt_number == 1
+    assert attempt.normalized_displacement > 0.1
+    assert attempt.estimated_height_cm is not None
+    assert attempt.is_calibrated_approximation is True

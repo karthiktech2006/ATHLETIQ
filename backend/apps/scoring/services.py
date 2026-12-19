@@ -154,3 +154,78 @@ def evaluate_squat_assessment(assessment: Assessment) -> None:
             for sport_name, band, explanation in recommendations
         ]
     )
+
+
+def evaluate_assessment(assessment: Assessment) -> None:
+    """Dispatch scoring and recommendations based on assessment type."""
+    if assessment.assessment_type == AssessmentType.SQUAT:
+        evaluate_squat_assessment(assessment)
+        return
+
+    result = getattr(assessment, "result", None)
+    if result is None:
+        return
+
+    if assessment.assessment_type == AssessmentType.SIT_UP:
+        score = compute_linear_score(float(result.valid_reps), 8.0, 22.0, 38.0)
+        result.score = score
+        result.scoring_methodology = "piecewise_linear_situp_reps(min=8, target=22, excellent=38)"
+        result.save(update_fields=["score", "scoring_methodology"])
+
+        SportRecommendation.objects.filter(assessment=assessment).delete()
+        SportRecommendation.objects.create(
+            athlete=assessment.athlete,
+            assessment=assessment,
+            sport_name="Wrestling" if result.valid_reps >= 22 else "Volleyball",
+            suitability_band=(
+                SuitabilityBand.HIGH_ALIGNMENT
+                if result.valid_reps >= 22
+                else SuitabilityBand.MODERATE_ALIGNMENT
+            ),
+            explanation=(
+                f"Your measured core endurance ({result.valid_reps} valid sit-ups) "
+                "supports trunk stability needed for court and grappling sports."
+            ),
+        )
+    elif assessment.assessment_type == AssessmentType.VERTICAL_JUMP:
+        est_cm = float(result.raw_measurement.get("best_estimated_cm") or 0.0)
+        if est_cm > 0:
+            result.score = compute_linear_score(est_cm, 20.0, 40.0, 60.0)
+            result.scoring_methodology = "piecewise_linear_estimated_jump_cm(min=20, target=40, excellent=60)"
+            result.save(update_fields=["score", "scoring_methodology"])
+            SportRecommendation.objects.filter(assessment=assessment).delete()
+            SportRecommendation.objects.create(
+                athlete=assessment.athlete,
+                assessment=assessment,
+                sport_name="Basketball" if est_cm >= 40 else "Badminton",
+                suitability_band=(
+                    SuitabilityBand.HIGH_ALIGNMENT
+                    if est_cm >= 40
+                    else SuitabilityBand.MODERATE_ALIGNMENT
+                ),
+                explanation=(
+                    f"Your estimated vertical jump displacement (~{est_cm} cm, monocular approximation) "
+                    "indicates explosive lower-body power useful in jumping and court sports."
+                ),
+            )
+    elif assessment.assessment_type == AssessmentType.SPRINT:
+        avg_speed = float(result.raw_measurement.get("avg_speed_mps") or 0.0)
+        if avg_speed > 0:
+            result.score = compute_linear_score(avg_speed, 4.0, 6.5, 8.5)
+            result.scoring_methodology = "piecewise_linear_sprint_speed_mps(min=4.0, target=6.5, excellent=8.5)"
+            result.save(update_fields=["score", "scoring_methodology"])
+            SportRecommendation.objects.filter(assessment=assessment).delete()
+            SportRecommendation.objects.create(
+                athlete=assessment.athlete,
+                assessment=assessment,
+                sport_name="Sprinting" if avg_speed >= 6.5 else "Football",
+                suitability_band=(
+                    SuitabilityBand.HIGH_ALIGNMENT
+                    if avg_speed >= 6.5
+                    else SuitabilityBand.MODERATE_ALIGNMENT
+                ),
+                explanation=(
+                    f"Your timed sprint average speed ({avg_speed} m/s) "
+                    "aligns with speed-dominant track and field disciplines."
+                ),
+            )
